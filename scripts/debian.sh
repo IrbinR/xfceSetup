@@ -1,6 +1,7 @@
 #!/bin/bash
 
 set -e
+set -o pipefail
 
 check_package() {
     if ! dpkg -s "$1" >/dev/null 2>&1; then
@@ -8,23 +9,48 @@ check_package() {
     fi
 }
 
-apps=(
-    "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz"
-    "https://github.com/sxyazi/yazi/releases/latest/download/yazi-x86_64-unknown-linux-gnu.zip"
-)
-
 # ╔══════════════════════════════════════════════════════════╗
 # ║                     Iniciando Script                     ║
 # ╚══════════════════════════════════════════════════════════╝
 
 source $HOME/.config/user-dirs.dirs
-path_repo="$XDG_DOWNLOAD_DIR/GitRepos"
+
+LOG_ZSH="$HOME/.local/share/zshLog"
+LOG_DEBIAN="$HOME/.local/share/debianLog"
+mkdir -p "$LOG_DEBIAN"
+LOGFILE_DEBIAN="$LOG_DEBIAN/debian.log"
+
 SCRIPTS_CORE="$(dirname "$0")/core.sh"
 source "$SCRIPTS_CORE"
 
+if [[ -f "$LOGFILE_DEBIAN" ]]; then
+    LAST_STEP=$(tail -n 1 $LOGFILE_DEBIAN)
+else
+    LAST_STEP=0
+fi
+
 check_package "curl"
-zsh_installer
-install_node 
-sudo apt-get install -y alacritty tmux fasfetch lsd bat
+
+if [[ "$LAST_STEP" -lt 1 ]]; then
+    app_store
+    printf "1\n" >"$LOGFILE_DEBIAN"
+fi
+
+if [[ "$LAST_STEP" -lt 2 ]]; then
+    zsh_installer
+    printf "2\n" >"$LOGFILE_DEBIAN"
+    rm -rf "$LOG_ZSH"
+fi
+
+if [[ "$LAST_STEP" -lt 3 ]]; then
+    install_node
+    printf "3\n" >>"$LOGFILE_DEBIAN"
+fi
+
+if [[ "$LAST_STEP" -lt 4 ]]; then
+    fonts_installer
+    printf "4\n" >>"$LOGFILE_DEBIAN"
+fi
+# sudo apt-get install -y alacritty tmux fasfetch lsd bat
 
 # rm -rf "$LOG_LINU"

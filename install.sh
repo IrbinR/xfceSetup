@@ -1,5 +1,8 @@
 #!/bin/bash
 
+set -e
+set -o pipefail
+
 LOG_LINUX="$HOME/.local/share/linuxLog"
 LOGFILE_LINUX="$LOG_LINUX/linux.log"
 if [[ ! -d "$LOG_LINUX" ]]; then
@@ -25,10 +28,10 @@ else
 ║                     Instalador XFCE                      ║
 ╚══════════════════════════════════════════════════════════╝
 ┌──────────────────────────────────────────────────────────┐
-1. Debian                                                
-2. Archlinux                                             
-3. Fedora                                                
-4. Salir                                                 
+  1. Debian                                                
+  2. Archlinux                                             
+  3. Fedora                                                
+  4. Salir                                                 
 └──────────────────────────────────────────────────────────┘
 EOF
         read -p "Elija una opción: " OPTION
