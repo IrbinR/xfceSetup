@@ -51,6 +51,11 @@ if [[ "$LAST_STEP" -lt 4 ]]; then
     fonts_installer
     printf "4\n" >>"$LOGFILE_DEBIAN"
 fi
-# sudo apt-get install -y alacritty tmux fasfetch lsd bat
 
-# rm -rf "$LOG_LINU"
+if [[ "$LAST_STEP" -lt 5 ]]; then
+    install_package "alacritty" "tmux" "fastfetch" "lsd" "bat"
+    printf "5\n" >>"$LOGFILE_DEBIAN"
+fi
+
+# rm -rf "$LOG_LINUX"
+rm -rf "$directory_download_apps"

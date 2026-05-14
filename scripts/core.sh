@@ -200,11 +200,38 @@ app_store() {
     fi
 }
 
+unzip_package() {
+    local file="$1"
+    case "$file" in
+        *.tar.gz | *.tgz) tar -xzf "$file" -C "$directory_download_apps" ;;
+        *.tar.xz)         tar -xJf "$file" -C "$directory_download_apps" ;;
+        *.zip)            unzip -q -o "$file" -d "$directory_download_apps" ;;
+        *.tar)            tar -xf "$file" -C "$directory_download_apps" ;;
+        *) echo "⚠️ No se reconoce el formato de: $file" ;;
+    esac
+}
+
+extract_downloaded_apps() {
+    echo "📦 Extrayendo paquetes en $directory_download_apps..."
+    if [ -d "$directory_download_apps" ]; then
+        shopt -s nullglob
+        for archivo in "$directory_download_apps"/*; do
+            if [ -f "$archivo" ]; then
+                unzip_package "$archivo"
+            fi
+        done
+        shopt -u nullglob
+        echo "✅ Todos los paquetes han sido procesados."
+    else
+        echo "⚠️ La carpeta de descargas no existe, saltando extracción."
+    fi
+}
+
 apps=(
     "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz"
     "https://github.com/sxyazi/yazi/releases/latest/download/yazi-x86_64-unknown-linux-gnu.zip"
     "https://gitlab.com/irbinr1/fuentesnerdfonts.git"
 )
 
-path_repo="$XDG_DOWNLOAD_DIR/GitRepos"
-directory_download_apps="$XDG_DOWNLOAD_DIR/AppsDownloaded"
+path_repo="${XDG_DOWNLOAD_DIR:-$HOME/MisDescargas}/GitRepos"
+directory_download_apps="${XDG_DOWNLOAD_DIR:-$HOME/MisDescargas}/AppsDownloaded"
